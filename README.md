@@ -2,6 +2,8 @@
 
 An end-to-end autonomous quadcopter navigation and 3D mapping system built with **PX4 Autopilot (v1.15)**, **ROS 2 Humble**, **uXRCE-DDS**, **Intel RealSense D435i**, and **Raspberry Pi 4**. The drone navigates unknown obstacle environments without pre-loaded maps or GPS waypoints—combining narrow-FOV reactive obstacle avoidance, real-time 2D occupancy grid & A\* path planning, volumetric 3D point-cloud mapping, and optional indoor RGB-D Visual-Inertial Odometry (VIO) in a single sim-to-real codebase running identically across Gazebo SITL and a physical **F330 + Pixhawk 6C Mini** airframe.
 
+https://youtu.be/yzBC7fkgCo0?si=vKjJUC_DTfNWxfow
+
 ---
 
 ## System Architecture
