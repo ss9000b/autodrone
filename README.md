@@ -205,5 +205,5 @@ This repository is a standalone portfolio archive of a collaborative autonomous 
 
 ### Collaborators
 
-- **hyun1017** ([@hyun1017](https://github.com/hyun1017)) — 
-- **leeseungmin** — 
+- **hyun1017** ([@hyun1017](https://github.com/hyun1017)) **구다현**
+- **leeseungmin** **이승민**
