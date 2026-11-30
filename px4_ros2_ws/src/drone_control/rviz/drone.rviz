@@ -1,0 +1,147 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+      Splitter Ratio: 0.5
+    Tree Height: 600
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: map
+    Frame Rate: 15
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 40
+      Color: 160; 160; 164
+      Line Style:
+        Value: Lines
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Marker Scale: 2
+      Show Arrows: true
+      Show Axes: true
+      Show Names: true
+    - Class: rviz_default_plugins/Path
+      Name: Flight Path
+      Enabled: true
+      Topic:
+        Value: /drone/path
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+      Color: 25; 255; 90
+      Line Style: Lines
+      Line Width: 0.03
+      Alpha: 1
+    - Class: rviz_default_plugins/Pose
+      Name: Drone Pose
+      Enabled: true
+      Topic:
+        Value: /drone/pose
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+      Color: 255; 25; 0
+      Shape: Arrow
+      Alpha: 1
+      Head Length: 0.3
+      Head Radius: 0.15
+      Shaft Length: 0.8
+      Shaft Radius: 0.06
+    # 계획된 자율 비행 경로
+    - Class: rviz_default_plugins/Path
+      Name: Planned Path
+      Enabled: true
+      Topic:
+        Value: /drone/planned_path
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+      Color: 0; 255; 255
+      Line Style: Lines
+      Line Width: 0.05
+      Alpha: 1
+    # 2D 점유 격자 지도 (Occupancy Grid Map)
+    - Class: rviz_default_plugins/Map
+      Name: Occupancy Map
+      Enabled: true
+      Topic:
+        Value: /map
+        Depth: 5
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Alpha: 0.75
+      Color Scheme: map
+      Draw Behind: false
+    # 누적 지도 — 비행하는 동안 계속 쌓입니다(복셀 0.10m 로 중복 제거).
+    # 아래 "Obstacle Points" 보다 먼저 그려야 현재 점이 위에 보입니다.
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Obstacle Map
+      Enabled: true
+      Topic:
+        Value: /drone/obstacle_map
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: FlatColor
+      Color: 0; 190; 255
+      Alpha: 1
+      Decay Time: 0
+      Position Transformer: XYZ
+    # 지금 카메라가 실시간으로 보고 있는 3D 입체 점군(사람/사물/벽 형상).
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Obstacle Points
+      Enabled: true
+      Topic:
+        Value: /drone/obstacle_points
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+      Style: Points
+      Size (Pixels): 4
+      Color Transformer: FlatColor
+      Color: 255; 110; 0
+      Alpha: 1
+      Decay Time: 0
+      Position Transformer: XYZ
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /goal_pose
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      # 이륙 원점 (0, 0) 기준으로 3D 장애물 형상과 드론이 가까이 입체로 보이도록 설정
+      Distance: 7
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0.8
+      Pitch: 0.35
+      Yaw: 3.14
+      Target Frame: map
+Window Geometry:
+  Height: 900
+  Width: 1400
+  Displays:
+    collapsed: false

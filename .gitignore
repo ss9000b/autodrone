@@ -1,0 +1,25 @@
+# Third-party repositories (cloned separately)
+PX4-Autopilot/
+Micro-XRCE-DDS-Agent/
+px4_ros2_ws/src/px4_msgs/
+px4_ros2_ws/src/px4_ros_com/
+
+# Build & workspace artifacts
+px4_ros2_ws/build/
+px4_ros2_ws/install/
+px4_ros2_ws/log/
+opt/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Runtime logs, archives, and editor/backup files
+*.log
+*.tar.gz
+*.zip
+*.bak
+cache/
+.claude/
+CLAUDE.md
+.vscode/

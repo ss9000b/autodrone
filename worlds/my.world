@@ -1,0 +1,369 @@
+<?xml version="1.0" ?>
+<sdf version="1.7">
+  <world name="default">
+    <scene>
+      <ambient>0.45 0.45 0.45 1</ambient>
+      <background>1 1 1 1</background>
+      <shadows>1</shadows>
+      <grid>1</grid>
+      <origin_visual>1</origin_visual>
+    </scene>
+    <light name="sun" type="directional">
+      <cast_shadows>1</cast_shadows>
+      <pose>0 0 10 0 -0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+      <spot>
+        <inner_angle>0</inner_angle>
+        <outer_angle>0</outer_angle>
+        <falloff>0</falloff>
+      </spot>
+    </light>
+    <model name="white_ground">
+      <static>1</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>200 200</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>100</mu>
+                <mu2>50</mu2>
+              </ode>
+              <torsional>
+                <ode />
+              </torsional>
+            </friction>
+            <contact>
+              <ode />
+            </contact>
+            <bounce />
+          </surface>
+          <max_contacts>10</max_contacts>
+        </collision>
+        <visual name="visual">
+          <pose>0 0 -0.01 0 -0 0</pose>
+          <cast_shadows>0</cast_shadows>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>200 200</size>
+            </plane>
+          </geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/White</name>
+            </script>
+          </material>
+        </visual>
+        <self_collide>0</self_collide>
+        <enable_wind>0</enable_wind>
+        <kinematic>0</kinematic>
+      </link>
+    </model>
+    <physics name="default_physics" default="0" type="ode">
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>10</iters>
+          <sor>1.3</sor>
+          <use_dynamic_moi_rescaling>0</use_dynamic_moi_rescaling>
+        </solver>
+        <constraints>
+          <cfm>0</cfm>
+          <erp>0.2</erp>
+          <contact_max_correcting_vel>100</contact_max_correcting_vel>
+          <contact_surface_layer>0.001</contact_surface_layer>
+        </constraints>
+      </ode>
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+    </physics>
+    <gravity>0 0 -9.8066</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+    <atmosphere type="adiabatic" />
+    <audio>
+      <device>default</device>
+    </audio>
+    <wind />
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>0</latitude_deg>
+      <longitude_deg>0</longitude_deg>
+      <elevation>0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <gui fullscreen="0">
+      <camera name="user_camera">
+        <!-- 코스 전체(약 44m)를 보려면 위에서 내려다봐야 합니다.
+             pitch 1.5707 = 수직 하향. 카메라를 바꾸면 시뮬 재시작이 필요합니다. -->
+        <pose>22 1 50 0 1.5707 0</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+
+    <!-- ================================================================
+         회피 시험 코스 — 직진하면서 4단계를 차례로 만납니다.
+
+         좌표는 전부 **Gazebo(ENU) 월드 좌표**입니다. PX4 로 바꾸려면
+         축 교환 + 원점 이동을 둘 다 해야 합니다 (CLAUDE.md 함정 10번):
+
+             PX4 북 = (Gazebo y) - 0.98        PX4 동 = (Gazebo x) - 1.01
+
+         코스 중심선을 기체 스폰 지점(Gazebo 1.01, 0.98)을 지나는 +X 직선으로
+         잡았습니다. 그래서 PX4 좌표로는 **북=0 인 정직선**이 됩니다.
+
+           구간          Gazebo            PX4(북, 동)      노리는 것
+           ===============================================================
+           1 빨간기둥    (5.0, 0)          (-0.98,  3.99)  주위 한 바퀴 선회
+           2 주황기둥x3  (11/14/17)        (∓0.60, 9.99~)  사이를 지나며 직진
+           3 노란기둥x2  (21.0, ±2.0)      (∓2.00, 19.99)  틈 3.0m 통과
+           4 일자통로    x=25~31           (∓1.65, 26.99)  폭 3.0m 를 6m 유지
+           5 ㄷ자 막힘   x=35~39           (∓1.50, 35.99)  여기서 착륙
+           목표          (44.0, 0.98)      (0.00, 42.99)
+
+         1번 기둥은 중심선(y=0.98)에서 0.98m 벗어나 있습니다. 원래 자리를
+         그대로 뒀기 때문이고, 덕분에 orbit_center_north/east 기본값
+         (-0.98, 3.99) 을 그대로 씁니다.
+
+         1단계 기둥은 원래 자리를 그대로 뒀습니다. 중심선(y=0.98)에서 0.98m
+         벗어나 있지만 반지름 0.5 라 통로(반폭 1.0m)를 여전히 막습니다.
+         덕분에 orbit 미션의 orbit_center_north/east 기본값도 그대로 씁니다.
+
+         라이다는 고도 3m 에서 스캔하므로 장애물 높이를 전부 6m 이상으로 뒀습니다.
+         ================================================================ -->
+
+    <!-- 1단계: 원래부터 있던 빨간 기둥. 위치 안 건드렸습니다.
+         orbit 미션의 중심이기도 합니다 (PX4 -0.98, 3.99). -->
+    <model name="obstacle_cylinder">
+      <static>true</static>
+      <pose>5 0 4.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder><radius>0.5</radius><length>8.0</length></cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder><radius>0.5</radius><length>8.0</length></cylinder>
+          </geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/Red</name>
+            </script>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 2단계: 지그재그. 중심선에서 좌/우/좌로 0.6m 씩 어긋나 있어
+         한쪽으로 피한 뒤 반대쪽으로 다시 틀어야 합니다.
+         avoid_side 히스테리시스가 제때 풀리는지 보는 구간입니다. -->
+    <model name="stage2_slalom_a">
+      <static>true</static>
+      <pose>11.0 3.98 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.4 6.0 6.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.4 6.0 6.0</size></box></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Orange</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stage2_slalom_b">
+      <static>true</static>
+      <pose>14.0 -2.02 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.4 6.0 6.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.4 6.0 6.0</size></box></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Orange</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stage2_slalom_c">
+      <static>true</static>
+      <pose>17.0 3.98 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.4 6.0 6.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.4 6.0 6.0</size></box></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Orange</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 3구간: 노란 기둥 2개. 중심 간격 4.0m, 반지름 0.5 → **틈 3.0m**.
+         짧은 틈이라 통과 판정만 보면 되고, 유지 구간은 4구간이 맡습니다.
+         더 조이려면 두 기둥을 y = -0.72 / 2.68 로 (틈 2.4m) 옮기세요. -->
+    <model name="stage3_gap_left">
+      <static>true</static>
+      <pose>21.0 -1.02 4.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.5</radius><length>8.0</length></cylinder></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.5</radius><length>8.0</length></cylinder></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Yellow</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stage3_gap_right">
+      <static>true</static>
+      <pose>21.0 2.98 4.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.5</radius><length>8.0</length></cylinder></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.5</radius><length>8.0</length></cylinder></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Yellow</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 4구간: 좁은 일자 통로. 평행한 벽 두 장이 x=25~31 (길이 6m) 로 뻗어 있고
+         안쪽 폭은 **3.0m** 입니다 (안쪽면 y = -0.52 ~ 2.48).
+         노란 기둥과 구분하려고 초록으로 칠했습니다.
+
+         corridor_half_width=1.0 이면 통과에 2.0m 가 필요하므로 좌우 0.5m 씩
+         여유입니다. 즉 기체가 중심선에서 **0.5m 이상 벗어나면 정면이 막힌 것으로
+         판정**됩니다. 6m 를 그 안에서 유지해야 하므로 직진 추종 시험이 됩니다.
+
+         더 조이려면 두 벽의 y 를 각각 -0.47 / 2.43 으로 (폭 2.6m) 옮기세요. -->
+    <model name="stage4_corridor_left">
+      <static>true</static>
+      <pose>28.0 -0.67 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>6.0 0.3 6.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>6.0 0.3 6.0</size></box></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Green</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stage4_corridor_right">
+      <static>true</static>
+      <pose>28.0 2.63 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>6.0 0.3 6.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>6.0 0.3 6.0</size></box></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Green</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 5구간: 코스 맨 끝의 ㄷ자 막힘. 입구는 -X 쪽(기체가 오는 방향)으로
+         열려 있고 안쪽 폭 2.70m, 깊이 4.0m (x=35~39) 입니다.
+         **최종 미션에서는 여기서 착륙**할 예정입니다.
+
+         들어갈 수는 있지만(진입에 2.0m 필요) 안에서는 좌우 ±90도가 전부 막혀
+         _choose_direction() 이 None 을 돌려주고 **후퇴 분기가 발동**합니다.
+         이 분기는 아직 한 번도 실행된 적이 없습니다 —
+         착륙 로직을 붙이기 전에 부호가 맞는지부터 확인해야 합니다. -->
+    <model name="stage5_ushape_left">
+      <static>true</static>
+      <pose>37.0 -0.52 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>4.0 0.3 6.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>4.0 0.3 6.0</size></box></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Blue</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stage5_ushape_right">
+      <static>true</static>
+      <pose>37.0 2.48 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>4.0 0.3 6.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>4.0 0.3 6.0</size></box></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Blue</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="stage5_ushape_back">
+      <static>true</static>
+      <pose>39.15 0.98 3.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.3 3.3 6.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.3 3.3 6.0</size></box></geometry>
+          <material><script>
+            <uri>file://media/materials/scripts/gazebo.material</uri>
+            <name>Gazebo/Blue</name>
+          </script></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

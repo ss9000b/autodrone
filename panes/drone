@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# 드론 작업공간을 4칸 터미널로 엽니다.
+#   drone
+#
+# 설치:
+#   install -Dm755 panes/drone ~/.local/bin/drone
+#   (레이아웃 등록은 panes/terminator-layout.conf 참고)
+#
+# -u (--no-dbus) 가 핵심입니다. 이게 없으면 이미 떠 있는 Terminator 인스턴스에
+# DBus 로 붙어버려서 레이아웃이 무시되고 그냥 빈 터미널 하나만 열립니다.
+exec terminator -u -l drone "$@"
