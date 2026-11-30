@@ -205,5 +205,5 @@ This repository is a standalone portfolio archive of a collaborative autonomous 
 
 ### Collaborators
 
-- **hyun1017** ([@hyun1017](https://github.com/hyun1017)) — Original repository setup and maintenance ([hyun1017/AutoDrone_2026](https://github.com/hyun1017/AutoDrone_2026))
-- **leeseungmin** — ROS 2 `drone_control` package maintainer, PX4 + Gazebo Classic simulation environment (`my.world`, `models/rplidar`, `setup_sudo.sh`, `build_all.sh`, `panes/`), 5-segment obstacle course design, 2D LiDAR gap-following baseline (`offboard_waypoint.py`), and initial depth-camera reactive avoidance & RViz bridge (`offboard_depth.py`, `px4_to_rviz.py`)
+- **hyun1017** ([@hyun1017](https://github.com/hyun1017)) — 
+- **leeseungmin** — 
